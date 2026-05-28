@@ -1,6 +1,8 @@
 **/node_modules/
 **/.env
+**/.env.*
 **/.env.local
+**/.envrc
 **/*.sqlite
 **/*.db
 **/dist/
@@ -8,7 +10,24 @@
 **/*.js.map
 **/.turbo/
 **/*.log
+.cursor/
+.idea/
+.vscode/
 .DS_Store
 Thumbs.db
 **/coverage/
 **/.nyc_output/
+
+# Secrets / keys / certificates
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.crt
+**/*.cer
+**/*.der
+
+# Misc sensitive artifacts
+**/*credentials*
+**/*token*
+**/*secrets*
