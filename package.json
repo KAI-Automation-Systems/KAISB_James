@@ -1,0 +1,13 @@
+{
+  "name": "kaisb",
+  "private": true,
+  "scripts": {
+    "dev:server": "pnpm --dir kaisb-server dev",
+    "dev:app": "pnpm --dir kaisb-app dev",
+    "dev": "concurrently -n server,app -c blue,green \"pnpm dev:server\" \"pnpm dev:app\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
+

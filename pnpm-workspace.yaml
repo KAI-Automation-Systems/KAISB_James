@@ -1,0 +1,5 @@
+packages:
+  - 'kaisb-app'
+  - 'kaisb-server'
+allowBuilds:
+  unrs-resolver: true
