@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import Head from 'next/head'
 import { useParams, useRouter } from 'next/navigation'
 import { ExportButton } from '@/components/scope/ExportButton'
 import { IntakeForm } from '@/components/scope/IntakeForm'
@@ -100,9 +99,6 @@ export default function SessionPage() {
   if (loading || !session) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <Head>
-          <title>Live Session — KAISB</title>
-        </Head>
         <LoadingSpinner size="lg" label="Sessie laden..." />
       </div>
     )
@@ -112,9 +108,6 @@ export default function SessionPage() {
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)]">
-      <Head>
-        <title>Live Session — KAISB</title>
-      </Head>
       <div className="flex flex-1 flex-col overflow-hidden">
         <div className="flex-1 overflow-y-auto p-6">
           <SessionHeader

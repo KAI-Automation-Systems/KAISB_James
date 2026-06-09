@@ -31,6 +31,9 @@ function Badge({ label, className }: { label: string; className: string }) {
 export function SessionCard({ session, onDelete, onOpen }: SessionCardProps) {
   const scope = parseScope(session.result_json)
   const projectTitle = scope?.project_title ?? 'Ongetitelde sessie'
+  const complexityLevel = scope?.estimated_complexity?.level
+  const budgetMin = scope?.estimated_budget?.range_min
+  const budgetMax = scope?.estimated_budget?.range_max
 
   return (
     <div className="flex items-start justify-between gap-4 rounded-xl border border-gray-800 bg-gray-900 p-5 transition-colors hover:border-gray-600">
@@ -41,16 +44,16 @@ export function SessionCard({ session, onDelete, onOpen }: SessionCardProps) {
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Badge label={statusBadge[session.status].label} className={statusBadge[session.status].className} />
 
-          {scope ? (
+          {complexityLevel ? (
             <Badge
-              label={scope.estimated_complexity.level.replace('_', ' ')}
-              className={complexityBadge[scope.estimated_complexity.level]}
+              label={complexityLevel.replace('_', ' ')}
+              className={complexityBadge[complexityLevel]}
             />
           ) : null}
 
-          {scope ? (
+          {budgetMin != null && budgetMax != null ? (
             <Badge
-              label={`€${scope.estimated_budget.min.toLocaleString()}–€${scope.estimated_budget.max.toLocaleString()}`}
+              label={`€${budgetMin.toLocaleString()}–€${budgetMax.toLocaleString()}`}
               className="bg-gray-700 text-gray-200"
             />
           ) : null}

@@ -1,20 +1,50 @@
 **/node_modules/
+
+# Environment files — ALL variants, never commit
 **/.env
 **/.env.*
 **/.env.local
+**/.env.development
+**/.env.production
+**/.env.test
 **/.envrc
+
+# Database files — contain session data
 **/*.sqlite
+**/*.sqlite3
 **/*.db
+**/*.db-shm
+**/*.db-wal
+
+# Build output
 **/dist/
 **/.next/
+**/build/
+**/out/
+
+# TypeScript build info
+**/*.tsbuildinfo
+
+# Source maps
 **/*.js.map
-**/.turbo/
+**/*.ts.map
+
+# Logs
 **/*.log
+**/logs/
+**/npm-debug.log*
+**/pnpm-debug.log*
+
+# Cursor IDE — local config, local paths
 .cursor/
+
+# Editor
 .idea/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Test coverage
 **/coverage/
 **/.nyc_output/
 
@@ -31,3 +61,6 @@ Thumbs.db
 **/*credentials*
 **/*token*
 **/*secrets*
+**/*_secret*
+**/*api_key*
+**/*apikey*

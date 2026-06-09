@@ -1,78 +1,119 @@
 # KAISB — KAI Scope Builder
 
-KAISB is an internal Next.js + Socket.IO tool for **KAI Automation Systems** that turns raw client intake into a structured project scope, supports **Live Sessions** (consultant + backoffice), and provides a **Session History** dashboard.
+An internal tool that converts raw client input — intake notes, pain points, conversation transcripts — into a structured AI/automation project proposal. Built for use during client meetings and sales conversations.
 
-## Features
+---
 
-- **Solo mode**: create a session, submit intake, generate a full scope
-- **KAI Pricing Intelligence (internal)**: AI-generated internal pricing recommendation (amber “🔒 internal” section)
-- **Load example**: one-click demo intake data for presentations
-- **Live Session**: real-time intake collaboration via websockets + backoffice view
-- **Session history**: list / open / delete past sessions
-- **Export**: client-facing scope export to Markdown (internal pricing excluded)
+## What it does
 
-## Tech stack
+**Solo Mode** — paste in client notes, get back a structured scope document:
+- Executive summary
+- Pain points analysis
+- AI/automation use cases with impact/effort scoring
+- Technical architecture draft
+- MVP scope + out-of-scope
+- Budget estimate with reasoning
+- 30/60/90 day delivery roadmap
 
-- **Frontend**: Next.js 14 (App Router), TypeScript (strict), Tailwind, Zustand
-- **Backend**: Node.js + TypeScript, Socket.IO, OpenRouter (OpenAI SDK)
-- **Package manager**: pnpm workspaces
+**Live Session Mode** — the feature that makes this different from a prompt wrapper:
 
-## Local setup
+A consultant opens a session on their laptop during a client meeting and types notes as the conversation happens. A second browser (backoffice view) sees the input in real time, while the AI generates preliminary use cases and architecture hints in parallel. By the end of the meeting, the backbone of the proposal is already built.
 
-### 1) Configure environment variables (do not commit)
+```
+[Consultant laptop]          [KAI Backoffice]
+  intake UI          <-WS->  live session dashboard
+  types notes        <-WS->  sees live input + AI pre-analysis
+                             can add annotations
+```
 
-Create the following files locally:
+**Session History** — all completed sessions stored locally, reopenable, re-exportable.
 
-- **Root**: `.env`
-- **App**: `kaisb-app/.env.local`
-- **Server**: `kaisb-server/.env`
+---
 
-These files are ignored by git via `.gitignore`.
+## Stack
 
-Typical variables used:
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js 14 (App Router), TypeScript, Tailwind CSS |
+| State | Zustand |
+| Real-time | Socket.io (WebSocket rooms per session) |
+| Backend | Node.js 20, Express |
+| AI | OpenRouter API — model configurable via `.env` |
+| Database | SQLite (local, phase 1) |
+| Monorepo | pnpm workspaces |
 
-- **Server** (`kaisb-server/.env`):
-  - `OPENROUTER_API_KEY=...`
-  - `OPENROUTER_MODEL=...`
-  - (optional) other server config in `kaisb-server/src/config.ts`
-- **App** (`kaisb-app/.env.local`):
-  - `NEXT_PUBLIC_API_URL=http://localhost:3001`
+---
 
-### 2) Install dependencies
+## Project structure
 
-From the repo root:
+```
+KAISB/
+├── kaisb-app/            Next.js 14 frontend
+│   ├── app/              App Router pages (scope, session, history, backoffice)
+│   ├── components/       UI components
+│   ├── stores/           Zustand state
+│   └── lib/              API client, socket, utils
+│
+├── kaisb-server/         Node.js + Express backend
+│   └── src/
+│       ├── routes/       REST endpoints
+│       ├── services/     AI service (OpenRouter), scope generation
+│       ├── socket/       WebSocket session handling
+│       └── db/           SQLite schema + queries
+│
+├── docs/                 Project scope, architecture, dev checklist
+├── .env.example          Config template — copy to .env and fill in
+└── pnpm-workspace.yaml
+```
+
+---
+
+## Setup
+
+**Prerequisites:** Node.js 20, pnpm
 
 ```bash
+# 1. Clone
+git clone https://github.com/KAI-Automation-Systems/KAISB_James.git
+cd KAISB_James
+
+# 2. Install all workspaces
 pnpm install
+
+# 3. Configure
+cp .env.example .env
+# Edit .env — add your OpenRouter API key and adjust ports if needed
+
+# 4. Start both frontend and backend
+pnpm dev
 ```
 
-### 3) Run dev servers
+Frontend runs on `http://localhost:3000`, backend on `http://localhost:3001`.
 
-In separate terminals:
+---
+
+## Configuration
 
 ```bash
-pnpm --filter kaisb-server dev
+# .env
+OPENROUTER_API_KEY=your_key_here
+OPENROUTER_MODEL=anthropic/claude-sonnet-4-5   # or any OpenRouter-compatible model
+
+PORT=3001
+NODE_ENV=development
+
+NEXT_PUBLIC_API_URL=http://localhost:3001
+NEXT_PUBLIC_WS_URL=http://localhost:3001
 ```
 
-```bash
-pnpm --filter kaisb-app dev
-```
+Any OpenRouter-compatible model works. The AI layer uses the standard OpenAI SDK interface pointed at `openrouter.ai/api/v1`.
 
-Then open:
+---
 
-- `http://localhost:3000/scope`
-- `http://localhost:3000/history`
+## Current status
 
-## Demo checklist
+Core scope generation and Live Session real-time sync are functional. Session history and Markdown export work. PDF export and multi-user deployment are phase 2.
 
-- **Load example**: open `/scope` → click **Load example** → Generate Scope
-- **Pricing**: verify “🔒 KAI Internal Pricing Recommendation” shows (amber section)
-- **Export**: download Markdown export and confirm internal pricing is not included
-- **History**: open `/history`, view/delete sessions, open as Live Session
+---
 
-## Security notes (minimum baseline)
-
-- **Never commit secrets**: API keys and env files are ignored by `.gitignore` (`.env`, `.env.local`, `.env.*`, `.envrc`).
-- **Do not paste API keys** into code or docs.
-- If you accidentally committed a secret, rotate it immediately and remove it from git history.
-
+**KAI Automation Systems** — [kai-automation.com](https://kai-automation.com)

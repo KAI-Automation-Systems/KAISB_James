@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { z } from 'zod'
+import { config } from '../config'
 import { generateFullScope } from '../services/ai.service'
 import {
   addAnnotation,
@@ -111,10 +112,12 @@ router.delete('/:id', (req, res) => {
 })
 
 router.post('/:id/generate', async (req, res) => {
+  const startedAt = Date.now()
   try {
-    void req
+    console.log(`[generate] Request received for session ${req.params.id}`)
     const session = await getSession(req.params.id)
     if (!session) {
+      console.log(`[generate] Session ${req.params.id} not found`)
       res.status(404).json({ error: 'Session not found' })
       return
     }
@@ -128,7 +131,12 @@ router.post('/:id/generate', async (req, res) => {
       budget_indication: session.budget_indication ?? undefined,
     }
 
+    console.log(`[generate] Calling OpenRouter with model: ${config.OPENROUTER_MODEL}`)
     const result = await generateFullScope(input)
+    console.log(
+      `[generate] OpenRouter responded successfully in ${((Date.now() - startedAt) / 1000).toFixed(1)}s`,
+    )
+
     const updated = await saveResult(req.params.id, result)
     if (!updated) {
       res.status(404).json({ error: 'Session not found' })
@@ -137,6 +145,8 @@ router.post('/:id/generate', async (req, res) => {
 
     res.status(200).json(updated)
   } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err)
+    console.error(`[generate] ERROR: ${message}`)
     res.status(500).json({ error: 'Failed to generate scope', details: errorDetails(err) })
   }
 })

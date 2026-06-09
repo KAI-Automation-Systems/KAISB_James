@@ -55,8 +55,8 @@ export interface ScopeResult {
     reasoning: string
   }
   estimated_budget: {
-    min: number
-    max: number
+    range_min: number
+    range_max: number
     currency: string
     breakdown: string
   }

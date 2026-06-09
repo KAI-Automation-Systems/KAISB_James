@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import Head from 'next/head'
 import { useParams } from 'next/navigation'
 import { ExportButton } from '@/components/scope/ExportButton'
 import { IntakeForm } from '@/components/scope/IntakeForm'
@@ -119,9 +118,6 @@ export default function BackofficePage() {
   if (loading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <Head>
-          <title>Backoffice — KAISB</title>
-        </Head>
         <LoadingSpinner size="lg" label="Sessie laden..." />
       </div>
     )
@@ -130,9 +126,6 @@ export default function BackofficePage() {
   if (notFound || !session) {
     return (
       <main className="mx-auto max-w-4xl px-6 py-16">
-        <Head>
-          <title>Backoffice — KAISB</title>
-        </Head>
         <h1 className="text-2xl font-bold text-white">Sessie niet gevonden</h1>
         <p className="mt-2 text-gray-400">
           Deze sessie bestaat niet of is verwijderd.
@@ -143,9 +136,6 @@ export default function BackofficePage() {
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)]">
-      <Head>
-        <title>Backoffice — KAISB</title>
-      </Head>
       <div className="flex flex-1 flex-col overflow-hidden">
         <div className="flex-1 overflow-y-auto p-6">
           <SessionHeader

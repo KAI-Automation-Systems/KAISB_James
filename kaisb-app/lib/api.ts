@@ -4,8 +4,11 @@ import type { Session, SessionAnnotation, SessionInput } from '@/types'
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
   headers: { 'Content-Type': 'application/json' },
-  timeout: 30000,
+  timeout: 120000,
 })
+
+console.log('API baseURL:', api.defaults.baseURL)
+;(globalThis as typeof globalThis & { __API_BASEURL?: string }).__API_BASEURL = api.defaults.baseURL
 
 function getErrorMessage(error: unknown): string {
   if (isAxiosError(error)) {

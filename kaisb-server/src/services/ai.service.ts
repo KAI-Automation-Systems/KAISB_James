@@ -5,6 +5,10 @@ import type { ScopeResult, SessionInput } from '../types'
 const client = new OpenAI({
   baseURL: 'https://openrouter.ai/api/v1',
   apiKey: config.OPENROUTER_API_KEY,
+  // Keep the SDK timeout below the frontend axios timeout (120s) so the server
+  // fails fast with a clear error instead of letting the request hang.
+  timeout: 90_000,
+  maxRetries: 1,
   defaultHeaders: {
     'HTTP-Referer': 'http://localhost:3000',
     'X-Title': 'KAISB',
@@ -36,12 +40,67 @@ function stripFences(text: string): string {
   return t.trim()
 }
 
+const SCOPE_SCHEMA = `{
+  "project_title": string,
+  "project_summary": string,
+  "pain_points": string[],
+  "use_cases": Array<{
+    "title": string,
+    "description": string,
+    "impact": "high" | "medium" | "low",
+    "effort": "high" | "medium" | "low"
+  }>,
+  "technical_architecture": {
+    "overview": string,
+    "components": string[]
+  },
+  "data_security_risks": string[],
+  "required_integrations": string[],
+  "mvp_scope": string[],
+  "out_of_scope": string[],
+  "estimated_complexity": {
+    "level": "low" | "medium" | "high" | "very_high",
+    "score": number (1-10),
+    "reasoning": string
+  },
+  "estimated_budget": {
+    "range_min": number,
+    "range_max": number,
+    "currency": "EUR",
+    "breakdown": string
+  },
+  "next_questions": string[],
+  "delivery_roadmap": {
+    "days_30": string[],
+    "days_60": string[],
+    "days_90": string[]
+  },
+  "kai_pricing_recommendation": {
+    "range_min": number,
+    "range_max": number,
+    "currency": "EUR",
+    "applicable_services": string[],
+    "market_context": string,
+    "reasoning": string,
+    "disclaimer": string
+  }
+}`
+
 function buildSystemPrompt(): string {
   return [
     'You are an expert AI automation consultant.',
     'Analyze the provided client input and propose a concrete project scope.',
-    'Return ONLY a valid JSON object matching the ScopeResult schema. No markdown, no explanation, no surrounding text.',
+    'Return ONLY a valid JSON object that EXACTLY matches the following TypeScript-style schema.',
+    'No markdown, no code fences, no explanation, no surrounding text — raw JSON only.',
+    'Every field listed below is REQUIRED. Use the exact field names and the exact enum values shown.',
+    'Arrays must always be present (use an empty array if there is nothing to add, never null).',
+    '',
+    'REQUIRED OUTPUT SCHEMA (ScopeResult):',
+    SCOPE_SCHEMA,
+    '',
     'Be concrete and specific, not generic.',
+    'Be concise to keep the response fast: keep every string field to 1–2 sentences,',
+    'limit each array to at most 5 items, and limit use_cases to at most 4 entries.',
     'Estimate budget in EUR.',
     'Use Dutch where natural for field content if the input is in Dutch.',
     '',
@@ -95,7 +154,10 @@ async function callModel(system: string, user: string, maxTokens: number): Promi
       { role: 'system', content: system },
       { role: 'user', content: user },
     ],
-  })
+    // OpenRouter-specific: route to the highest-throughput provider for this
+    // model so full-scope generation stays well under the frontend timeout.
+    provider: { sort: 'throughput' },
+  } as OpenAI.Chat.Completions.ChatCompletionCreateParamsNonStreaming)
 
   const content = resp.choices[0]?.message?.content
   const text = stripFences(getText(content))
@@ -125,6 +187,22 @@ export async function generateFullScope(input: SessionInput): Promise<ScopeResul
       ;(err as Error & { raw?: string }).raw = second
       throw err
     }
+  }
+}
+
+export async function validateModelConnection(): Promise<boolean> {
+  try {
+    await client.chat.completions.create({
+      model: config.OPENROUTER_MODEL,
+      max_tokens: 5,
+      messages: [{ role: 'user', content: 'ping' }],
+    })
+    console.log(`[ai] OpenRouter connection OK — model: ${config.OPENROUTER_MODEL}`)
+    return true
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err)
+    console.error(`[ai] OpenRouter connection FAILED — ${message}`)
+    return false
   }
 }
 

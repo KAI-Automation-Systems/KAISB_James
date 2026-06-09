@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Head from 'next/head'
 import { useRouter } from 'next/navigation'
 import { ExportButton } from '@/components/scope/ExportButton'
 import { IntakeForm } from '@/components/scope/IntakeForm'
@@ -50,15 +49,9 @@ export default function ScopePage() {
       setStep('generating')
       setStatusIndex(0)
 
-      const updated = await Promise.race([
-        generateScope(session.id),
-        new Promise<never>((_, reject) => {
-          const t = setTimeout(() => {
-            clearTimeout(t)
-            reject(new Error('timeout'))
-          }, 60000)
-        }),
-      ])
+      console.log('Calling generateScope for session:', session.id)
+      const updated = await generateScope(session.id)
+      console.log('generateScope response:', updated)
       const parsed = parseScope(updated.result_json)
       if (!parsed) {
         throw new Error('Kon het scope-resultaat niet verwerken.')
@@ -67,11 +60,7 @@ export default function ScopePage() {
       setScopeResult(parsed)
       setStep('result')
     } catch (err: unknown) {
-      if (err instanceof Error && err.message === 'timeout') {
-        addToast('Scope generation timed out. Please try again.', 'error')
-        setStep('intake')
-        return
-      }
+      console.log('generateScope error:', err)
       const message = err instanceof Error ? err.message : 'Scope genereren mislukt.'
       addToast(message, 'error')
       setStep('intake')
@@ -91,9 +80,6 @@ export default function ScopePage() {
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-8">
-      <Head>
-        <title>New Scope — KAISB</title>
-      </Head>
       {step === 'intake' ? (
         <div>
           <h1 className="text-2xl font-bold">KAI Scope Builder</h1>

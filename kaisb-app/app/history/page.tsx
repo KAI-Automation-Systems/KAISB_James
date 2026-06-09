@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import Head from 'next/head'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { SessionCard } from '@/components/history/SessionCard'
@@ -74,9 +73,6 @@ export default function HistoryPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-8">
-      <Head>
-        <title>Session History — KAISB</title>
-      </Head>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-bold">Sessie geschiedenis</h1>
         <Link

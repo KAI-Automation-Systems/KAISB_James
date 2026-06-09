@@ -16,7 +16,7 @@ function buildMarkdown(scope: ScopeResult, projectTitle: string): string {
     scope.project_summary,
     '',
     '## Estimated Budget',
-    `€${scope.estimated_budget.min.toLocaleString('nl-NL')} – €${scope.estimated_budget.max.toLocaleString('nl-NL')}`,
+    `€${scope.estimated_budget.range_min.toLocaleString('nl-NL')} – €${scope.estimated_budget.range_max.toLocaleString('nl-NL')}`,
     scope.estimated_budget.breakdown,
     '',
     '## Complexity',

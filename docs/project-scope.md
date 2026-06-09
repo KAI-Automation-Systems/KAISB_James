@@ -1,8 +1,8 @@
 # KAISB — KAI Scope Builder
 ## Project Scope Document
-> Status: Pre-development | Versie: 0.1 | Aangemaakt: mei 2026
-> Eigenaar: Kevin — KAI Automation Systems
-> Projectmap: `C:\KAI Automation Systems\02_Projects\KAISB`
+> Status: In development | Versie: 0.1 | Aangemaakt: mei 2026
+> Eigenaar: KAI Automation Systems
+> Projectmap: `kaisb-server/` + `kaisb-app/`
 
 ---
 
@@ -12,9 +12,9 @@ KAISB is een intern SaaS-product van KAI Automation Systems dat ruwe klantinput 
 
 Het product heeft twee primaire doelen:
 
-1. **Klant-facing demo**: laat zien dat KAI van chaos naar een verkoopbaar en uitvoerbaar projectvoorstel kan gaan — snel, gestructureerd, professioneel. Positioneert Kevin (en KAI) als AI product architect, niet als freelance developer.
+1. **Klant-facing demo**: laat zien dat KAI van chaos naar een verkoopbaar en uitvoerbaar projectvoorstel kan gaan — snel, gestructureerd, professioneel. Positioneert KAI als AI product architect, niet als freelance developer.
 
-2. **Interne workflow tool**: versnelt het verkoopproces van KAI via een **Live Session**-modus waarbij een consultant live bij de klant typt, terwijl het technische team vanuit kantoor meekijkt en real-time begint te bouwen terwijl het gesprek nog loopt.
+2. **Interne workflow tool**: versnelt het verkoopproces van KAI via een **Live Session**-modus waarbij een consultant live bij de klant typt, terwijl het technische team meekijkt en real-time begint te bouwen terwijl het gesprek nog loopt.
 
 KAISB wordt naar klanten gepresenteerd als **beta van een intern platform waar KAI al langere tijd mee werkt** — geen speelgoeddemo, maar een werkend product in actieve ontwikkeling.
 
@@ -23,11 +23,11 @@ KAISB wordt naar klanten gepresenteerd als **beta van een intern platform waar K
 ## 2. Doelgroepen
 
 ### Primair
-- **KAI consultants** (inclusief Kevin zelf) tijdens klantgesprekken en salesgesprekken
+- **KAI consultants** tijdens klantgesprekken en salesgesprekken
 - **KAI technisch team** dat live meekijkt bij een lopend klantgesprek
 
 ### Secundair (later)
-- **AIdea Software Solutions** (Karim/Felix) als eerste externe gebruiker / white-label klant
+- Externe AI agency partners als eerste externe gebruiker / white-label klant
 - Andere AI agencies die een intake-to-scope workflow nodig hebben
 
 ---
@@ -72,16 +72,16 @@ De basis: één gebruiker vult klantinput in, AI genereert gestructureerde proje
 Dit is het feature dat KAISB onderscheidt van elke bestaande tool.
 
 **Scenario:**
-Een KAI consultant zit bij een klant. Hij opent een Live Session in KAISB op zijn laptop. Terwijl de klant praat, typt de consultant zijn notities in het intake formulier. Vanuit het KAI-kantoor (of remote) kijkt het technische team mee via een **Backoffice View** — ze zien live wat de consultant typt, en het systeem begint parallel alvast scope-elementen voor te bereiden. Tegen het einde van het gesprek is de ruggengraat van het projectvoorstel al klaar.
+Een KAI consultant zit bij een klant. Hij opent een Live Session in KAISB op zijn laptop. Terwijl de klant praat, typt de consultant zijn notities in het intake formulier. Vanuit de backoffice (of remote) kijkt het technische team mee via een **Backoffice View** — ze zien live wat de consultant typt, en het systeem begint parallel alvast scope-elementen voor te bereiden. Tegen het einde van het gesprek is de ruggengraat van het projectvoorstel al klaar.
 
 **Architectuur van Live Session:**
 
 ```
 [Consultant laptop]          [KAI Backoffice]
-  intake UI          ←WS→   live session dashboard
-  typt notities      ←WS→   ziet live input + AI pre-analyse
-  klant spreekt      ←WS→   kan annotaties toevoegen
-                            kan scope elementen bevestigen/aanpassen
+  intake UI          <-WS->  live session dashboard
+  typt notities      <-WS->  ziet live input + AI pre-analyse
+  klant spreekt      <-WS->  kan annotaties toevoegen
+                             kan scope elementen bevestigen/aanpassen
 ```
 
 **Concrete werking:**
@@ -97,7 +97,7 @@ Een KAI consultant zit bij een klant. Hij opent een Live Session in KAISB op zij
 
 **Session lifecycle:**
 - Active: verbinding open, real-time sync actief
-- Paused: consultant pauzeert (koffie, break) — data bewaard
+- Paused: consultant pauzeert — data bewaard
 - Completed: scope gegenereerd, sessie afgesloten, data opgeslagen
 - Sessions bewaard in lokale database voor 30 dagen
 
@@ -122,7 +122,7 @@ Een KAI consultant zit bij een klant. Hij opent een Live Session in KAISB op zij
 ### Frontend
 - **Framework**: Next.js 14 (App Router) + TypeScript
 - **Styling**: Tailwind CSS
-- **State management**: Zustand (lichtgewicht, geen Redux overhead)
+- **State management**: Zustand
 - **Real-time client**: Socket.io-client
 - **Export**: Marked.js (Markdown render) + html2canvas/jsPDF (PDF, fase 2)
 
@@ -130,60 +130,47 @@ Een KAI consultant zit bij een klant. Hij opent een Live Session in KAISB op zij
 - **Runtime**: Node.js 20
 - **Framework**: Express.js
 - **Real-time**: Socket.io (WebSocket rooms per sessie)
-- **AI**: OpenRouter API (model: `anthropic/claude-sonnet-4-5`, configureerbaar via `.env`)
+- **AI**: OpenRouter API (model configureerbaar via `.env`)
 - **Database**: SQLite (lokaal, fase 1) → PostgreSQL/Supabase (fase 2, multi-user)
 - **Session management**: UUID-gebaseerde sessie tokens, geen auth fase 1
 
 ### AI Layer
 - API: OpenRouter (`openrouter.ai/api/v1`) — model via `.env` configureerbaar
-- Primair model: `anthropic/claude-sonnet-4-5` (via OpenRouter)
 - OpenRouter-compatibel met OpenAI SDK interface (`openai` npm package)
-- Streaming responses voor live preview (SSE of WebSocket door-streamen)
+- Streaming responses voor live preview
 - Structured output via JSON schema in system prompt
 - Twee prompt modes:
   - **Full generate**: volledige scope op aanvraag
-  - **Incremental hints**: real-time suggesties tijdens Live Session (snellere, kortere prompt)
+  - **Incremental hints**: real-time suggesties tijdens Live Session
 
 ### Deployment (fase 1)
-- Lokaal (localhost) voor interne KAI gebruik — native Windows
+- Lokaal (localhost) voor interne gebruik — native Windows
 - Fase 2: VPS/cloud deployment voor multi-user toegang
 
 ---
 
-## 5. Projectstructuur (bestandssysteem)
+## 5. Projectstructuur
 
 ```
-C:\KAI Automation Systems\02_Projects\KAISB\
-│
-├── docs\                          ← alle projectdocumenten
-│   ├── project-scope.md           ← dit document
-│   ├── dev-checklist.md           ← ontwikkelingschecklist
-│   ├── architecture.md            ← technische architectuur details
-│   ├── api-contracts.md           ← API endpoint definities
-│   └── cursor-prompts\            ← alle Cursor prompts per feature
-│       ├── 01-project-setup.md
-│       ├── 02-intake-form.md
-│       ├── 03-ai-scope-generation.md
-│       ├── 04-live-session-backend.md
-│       ├── 05-live-session-frontend.md
-│       └── 06-export.md
-│
-├── kaisb-app\                     ← Next.js frontend
-└── kaisb-server\                  ← Node.js backend
+KAISB/
+├── docs/                     <- projectdocumenten en cursor-prompts
+├── kaisb-app/                <- Next.js 14 frontend
+├── kaisb-server/             <- Node.js + Express backend
+├── .env.example              <- template, nooit echte keys
+└── pnpm-workspace.yaml       <- monorepo config
 ```
 
 ---
 
 ## 6. Niet in scope (v1)
 
-- **Authenticatie / login systeem**: v1 is intern gebruik zonder auth
-- **Multi-tenant**: v1 is single-organisation
-- **Mobile app**: desktop browser only
-- **PDF export**: fase 2
-- **CRM-integraties** (HubSpot, Pipedrive): fase 2
-- **Spraak-naar-tekst** (live transcriptie in de browser): fase 2 maar interessant voor Live Session
-- **White-label versie voor AIdea**: na succesvolle interne validatie
-- **Betaalsysteem / abonnementen**: buiten scope, dit is intern product
+- Authenticatie / login systeem
+- Multi-tenant
+- Mobile app
+- PDF export
+- CRM-integraties (HubSpot, Pipedrive)
+- Spraak-naar-tekst
+- Betaalsysteem / abonnementen
 
 ---
 
@@ -191,8 +178,8 @@ C:\KAI Automation Systems\02_Projects\KAISB\
 
 | Risico | Ernst | Mitigatie |
 |---|---|---|
-| Live Session latency bij slechte verbinding bij klant | Medium | Offline-first input (local state), sync bij reconnect |
-| Anthropic API kosten bij veelvuldig gebruik | Laag | Incremental hints prompt compact houden, volledige generate alleen on-demand |
+| Live Session latency bij slechte verbinding | Medium | Offline-first input (local state), sync bij reconnect |
+| API kosten bij veelvuldig gebruik | Laag | Incremental hints prompt compact houden |
 | JSON parsing failures (AI hallucineert buiten schema) | Medium | Strict JSON validation + retry logica + fallback UI |
 | SQLite schaalt niet bij meerdere gelijktijdige sessies | Laag (fase 1) | Bewust geaccepteerd voor v1, PostgreSQL in roadmap |
 | Consultant vergeet op te slaan / sessie verliest data | Medium | Auto-save elke 10 seconden naar lokale DB |
@@ -200,23 +187,7 @@ C:\KAI Automation Systems\02_Projects\KAISB\
 
 ---
 
-## 8. Positionering & Presentatiestrategie
-
-KAISB wordt **niet** gepresenteerd als:
-- Een AI chatbot
-- Een generieke prompt tool
-- Een nieuw product dat Kevin net heeft gebouwd
-
-KAISB wordt gepresenteerd als:
-- **"De intake-tool die KAI intern gebruikt om projecten te structureren"**
-- **"Beta van iets waar we al langere tijd mee werken"**
-- **"Wat jullie nu zien is hoe wij intern werken — en wij kunnen dit ook voor jullie inrichten"**
-
-Dit creëert geloofwaardigheid en verlaagt de drempel: het is geen verkooppraatje, het is een werkend intern proces.
-
----
-
-## 9. Succes criteria (v1)
+## 8. Succes criteria (v1)
 
 - [ ] Solo Mode: intake → scope in < 30 seconden
 - [ ] Live Session: twee browsers syncen real-time, < 500ms latency
@@ -227,4 +198,4 @@ Dit creëert geloofwaardigheid en verlaagt de drempel: het is geen verkooppraatj
 
 ---
 
-*KAISB — KAI Automation Systems — intern project*
+*KAISB — KAI Automation Systems*

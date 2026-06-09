@@ -45,6 +45,8 @@ function Badge({ label, className }: { label: string; className: string }) {
 
 export function ScopeOutput({ scope, projectTitle }: ScopeOutputProps) {
   const { estimated_budget, estimated_complexity, kai_pricing_recommendation } = scope
+  const budgetMin = estimated_budget?.range_min
+  const budgetMax = estimated_budget?.range_max
 
   const emptyMsg = <p className="text-sm italic text-gray-500">No items identified.</p>
 
@@ -56,14 +58,16 @@ export function ScopeOutput({ scope, projectTitle }: ScopeOutputProps) {
       </div>
 
       <div className="grid grid-cols-2 gap-4">
-        <div className="rounded-xl border border-gray-800 bg-gray-900 p-6">
-          <h3 className="mb-2 text-sm font-medium text-gray-400">Estimated Budget</h3>
-          <p className="text-2xl font-bold text-white">
-            €{estimated_budget.min.toLocaleString('nl-NL')} – €
-            {estimated_budget.max.toLocaleString('nl-NL')}
-          </p>
-          <p className="mt-2 text-sm text-gray-400">{estimated_budget.breakdown}</p>
-        </div>
+        {budgetMin != null && budgetMax != null ? (
+          <div className="rounded-xl border border-gray-800 bg-gray-900 p-6">
+            <h3 className="mb-2 text-sm font-medium text-gray-400">Estimated Budget</h3>
+            <p className="text-2xl font-bold text-white">
+              €{budgetMin.toLocaleString('nl-NL')} – €
+              {budgetMax.toLocaleString('nl-NL')}
+            </p>
+            <p className="mt-2 text-sm text-gray-400">{estimated_budget.breakdown}</p>
+          </div>
+        ) : null}
         <div className="rounded-xl border border-gray-800 bg-gray-900 p-6">
           <h3 className="mb-2 text-sm font-medium text-gray-400">Complexity</h3>
           <div className="flex items-center gap-2">
